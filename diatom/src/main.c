@@ -8836,6 +8836,9 @@ int main(int argc, char **argv)
 
 				if (bad) printf("diatom: RUN's display is left out, no \"%s\" here\n", bad);
 			}
+			/* Apply the border picture from RUN so the first frame uses its window rect. */
+			if (m.path[0] && !border_set(&m))
+				printf("diatom: RUN's border is left out, %s\n", m.path);
 			run_session(&sn);   /* its own ERROR/EXIT is the report */
 			load_refused();     /* a return this did not see: nothing, normally */
 

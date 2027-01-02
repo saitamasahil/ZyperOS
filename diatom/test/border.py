@@ -178,7 +178,17 @@ def send(m):
 
 
 until("READY")
+# RUN with path= and rect= sets the game window before RUNNING and frame 1
+send(f"RUN\tcore={STUB}\tpath={pic}\trect=160x144+10+10")
+a = until("DISPLAY")
+check("RUN, border window on DISPLAY before RUNNING", a is not None and "rect=160x144+10+10" in a, a)
+until("RUNNING")
+send("STOP")
+until("EXIT")
+
 send(f"RUN\tcore={STUB}")
+a = until("DISPLAY")
+check("RUN without path clears previous border rect", a is not None and "rect=160x144+10+10" not in a, a)
 until("RUNNING")
 bad = f"{TMP}/bad.dtov"
 open(bad, "wb").write(b"not a picture")
