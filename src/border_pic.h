@@ -59,8 +59,11 @@ border_kind border_load(const app *a, int sys);
 bool border_choose(app *a, int sys, int d, bool room);
 
 /* Tell the game running what to draw around it: SETBORDER for system
- * `sys`'s kept kind, using its made file on the card or BORDER_FILE when the
- * card takes no write. Off, or a picture that cannot be read, is black. */
+ * `sys`'s kept kind: a frame from its made file border_frame_made_for
+ * falling back to BORDER_FILE, or the player's picture from its made
+ * file border_own_made_for, which is made here only when the picture was
+ * put on the card by hand since. Off, or a picture that cannot be read,
+ * is black: SETBORDER with nothing. */
 void border_send(app *a, int sys);
 
 /* RUN's keys for system `sys`'s border, making its DTOV file first so the

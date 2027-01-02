@@ -1838,8 +1838,12 @@ static void game_hand_over(app *a, int o, const system_cfg *s, const char *romfi
 	char keys[2048] = "", shots[CFG_STR * 4];
 	char map[320];
 
-	/* Display mode, shader, and cached border path go on RUN so the first
-	 * frame already has them even if lines after RUN arrive late. */
+	/* Its display mode, shader, and cached border path, so that its first
+	 * frame has them however late the lines behind RUN are read. An older
+	 * Diatom ignores them here and has them from the SETDISPLAY and SETBORDER
+	 * behind it. They, its battery save folder saves= where it is not Saves/
+	 * itself, and a clip's own are the first keys, as a line that is full
+	 * leaves out what comes last */
 	display_keys(a, o, keys, sizeof keys);
 	border_run_keys(a, o, keys, sizeof keys);
 	snprintf(keys + strlen(keys), sizeof keys - strlen(keys), "\t");

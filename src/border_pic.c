@@ -211,7 +211,8 @@ static SDL_Surface *border_frame_render(const hf_model *m, int color, int w, int
 	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
 
 	if (!s) return NULL;
-	/* ARGB8888 on a little-endian CPU matches hf's BGRA layout */
+	/* ARGB8888 on a little-endian CPU is B, G, R, A in memory: hf's BGRA,
+	 * rows packed; pitch w * 4 for 32-bit surfaces SDL makes */
 	if (s->pitch != w * 4) { SDL_FreeSurface(s); return NULL; }
 	hf_render(m, color, w, h, gx, gy, gw, gh, (uint8_t *)s->pixels);
 	return s;
@@ -289,6 +290,7 @@ static bool border_prepare(app *a, int sys, char *made, size_t made_n, char *rec
 		int gx, gy, gw, gh;
 
 		if (border_frame_made_for(a, sys, k, -1, BORDER_FILE, made, made_n, &gx, &gy, &gw, &gh)) {
+			/* The window with it: the game at the frame's own scale */
 			snprintf(rect, rect_n, "\trect=%dx%d+%d+%d", gw, gh, gx, gy);
 			return true;
 		}
@@ -298,6 +300,8 @@ static bool border_prepare(app *a, int sys, char *made, size_t made_n, char *rec
 	if (k == BORDER_OWN) {
 		char png[CFG_STR * 3];
 
+		/* The picture at the surface's size, made when it was chosen: no
+		 * PNG is decoded at a game's start while its file is the same */
 		if (border_own_path(s, png, sizeof png) && border_own_made_for(s, png, BORDER_FILE, made, made_n)) {
 			rect[0] = '\0';
 			return true;
